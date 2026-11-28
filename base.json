@@ -29,9 +29,10 @@
   "branchPrefix": "renovate/",
   "packageRules": [
     {
-      "description": "Every update reads `deps(renovate): upgrading <depName> from <old> to <new>`. Datasource and manager defaults (go: \"module {{depName}}\", github-actions: \"{{depName}} action\") override the top-level commitMessageTopic; package rules apply after them, so this one restores the plain package name. Groups keep their own topic (group.commitMessageTopic, the group name) and drop the version range: their versions differ per package and sit in the PR body table. First in the list so a consumer's own rule can still set a topic.",
+      "description": "Every update reads `deps(renovate): upgrading <depName> from <old> to <new>`. Datasource and manager defaults (go: \"module {{depName}}\", github-actions: \"{{depName}} action\", docker: \"{{depName}} Docker tag\" and \"to <version>\") override the top-level commitMessageTopic and commitMessageExtra; package rules apply after them, so this one restores the plain package name and the from/to range. A digest-only update has no version change, so it reads from/to the short digests, and a digest pin `to <digest>`. Groups keep their own topic (group.commitMessageTopic, the group name) and drop the range: their versions differ per package and sit in the PR body table. First in the list so a consumer's own rule can still set a topic.",
       "matchPackageNames": ["*"],
-      "commitMessageTopic": "{{depName}}"
+      "commitMessageTopic": "{{depName}}",
+      "commitMessageExtra": "{{#if isPinDigest}}to {{{newDigestShort}}}{{else}}{{#if (equals updateType 'digest')}}from {{{currentDigestShort}}} to {{{newDigestShort}}}{{else}}from {{{currentVersion}}} to {{{newVersion}}}{{/if}}{{/if}}"
     },
     {
       "description": "Group all GitHub Actions updates",
