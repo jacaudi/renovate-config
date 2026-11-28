@@ -11,16 +11,28 @@
   ],
   "dependencyDashboardTitle": "Renovate Dashboard",
   "assignees": ["jacaudi"],
-  "labels": ["renovate"],
+  "labels": ["type/renovate"],
   "suppressNotifications": [
     "prEditedNotification",
     "prIgnoreNotification"
   ],
-  "semanticCommitType": "chore",
-  "semanticCommitScope": "deps",
-  "commitMessagePrefix": "chore(deps):",
+  "semanticCommitType": "deps",
+  "semanticCommitScope": "renovate",
+  "commitMessagePrefix": "deps(renovate):",
+  "commitMessageAction": "upgrading",
+  "commitMessageTopic": "{{depName}}",
+  "commitMessageExtra": "from {{{currentVersion}}} to {{{newVersion}}}",
+  "group": {
+    "commitMessageTopic": "{{{groupName}}}",
+    "commitMessageExtra": ""
+  },
   "branchPrefix": "renovate/",
   "packageRules": [
+    {
+      "description": "Every update reads `deps(renovate): upgrading <depName> from <old> to <new>`. Datasource and manager defaults (go: \"module {{depName}}\", github-actions: \"{{depName}} action\") override the top-level commitMessageTopic; package rules apply after them, so this one restores the plain package name. Groups keep their own topic (group.commitMessageTopic, the group name) and drop the version range: their versions differ per package and sit in the PR body table. First in the list so a consumer's own rule can still set a topic.",
+      "matchPackageNames": ["*"],
+      "commitMessageTopic": "{{depName}}"
+    },
     {
       "description": "Group all GitHub Actions updates",
       "matchManagers": ["github-actions"],
